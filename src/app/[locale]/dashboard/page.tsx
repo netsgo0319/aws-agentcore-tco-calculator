@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useEffect } from "react";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useSimulationStore, encodeParamsToURL, decodeParamsFromURL } from "@/store/simulation";
 import { calculateAll, calculateScalingCurve } from "@/lib/calculator";
@@ -12,12 +12,12 @@ import { CostSummaryCards } from "@/components/dashboard/CostSummaryCards";
 import { CostBreakdownChart } from "@/components/dashboard/CostBreakdownChart";
 import { ScalingCurve } from "@/components/dashboard/ScalingCurve";
 import { HiddenCostHighlight } from "@/components/dashboard/HiddenCostHighlight";
-import { DeployTab } from "@/components/deploy/DeployTab";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Share2, ArrowLeft } from "lucide-react";
+import { Share2, ArrowLeft, Rocket } from "lucide-react";
 
 export default function DashboardPage() {
   const t = useTranslations();
+  const locale = useLocale();
   const store = useSimulationStore();
   const searchParams = useSearchParams();
 
@@ -66,7 +66,7 @@ export default function DashboardPage() {
         <Tabs defaultValue="simulation" className="w-full">
           <TabsList className="mb-6">
             <TabsTrigger value="simulation">{t("deploy.tabSimulation")}</TabsTrigger>
-            <TabsTrigger value="deploy">{t("deploy.tabLiveTest")}</TabsTrigger>
+            <TabsTrigger value="deploy" className="opacity-50">{t("deploy.tabLiveTest")} (TBD)</TabsTrigger>
           </TabsList>
 
           <TabsContent value="simulation">
@@ -84,7 +84,19 @@ export default function DashboardPage() {
           </TabsContent>
 
           <TabsContent value="deploy">
-            <DeployTab />
+            <div className="flex flex-col items-center justify-center py-20 text-center">
+              <div className="w-16 h-16 rounded-full bg-stone-100 flex items-center justify-center mb-4">
+                <Rocket className="w-7 h-7 text-stone-400" />
+              </div>
+              <h3 className="text-lg font-semibold text-stone-700">
+                {locale === "ko" ? "실제 배포 테스트 (준비 중)" : "Live Deploy Test (Coming Soon)"}
+              </h3>
+              <p className="text-sm text-stone-400 mt-2 max-w-md">
+                {locale === "ko"
+                  ? "AgentCore, EKS, ECS, EC2에 동일한 에이전트를 배포하고 실제 비용과 성능을 측정하는 기능입니다. 곧 제공됩니다."
+                  : "Deploy the same agent on AgentCore, EKS, ECS, and EC2 to measure real costs and performance. Coming soon."}
+              </p>
+            </div>
           </TabsContent>
         </Tabs>
       </div>
