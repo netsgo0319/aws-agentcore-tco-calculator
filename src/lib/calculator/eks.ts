@@ -14,9 +14,16 @@ import {
   WORKING_HOURS_PER_MONTH,
 } from "./pricing";
 
+/**
+ * EKS scales in node-step increments.
+ * Nodes run 24/7 regardless of actual usage (unlike serverless).
+ */
 function estimateNodeCount(peakConcurrentSessions: number): number {
-  const sessionsPerNode = 20;
-  return Math.max(2, Math.ceil(peakConcurrentSessions / sessionsPerNode));
+  const p = EKS_PRICING;
+  return Math.max(
+    p.workerNode.minNodes,
+    Math.ceil(peakConcurrentSessions / p.workerNode.sessionsPerNode)
+  );
 }
 
 export function calculateEksCost(
@@ -37,53 +44,70 @@ export function calculateEksCost(
 
   const p = EKS_PRICING;
 
+  // Nodes run 24/7 — you pay for the full month even at low utilization
   const controlPlane = p.controlPlane.perHour * HOURS_PER_MONTH;
   const workerNodes = nodeCount * p.workerNode.perHour * HOURS_PER_MONTH;
   const nat = p.networking.natGatewayPerHour * HOURS_PER_MONTH;
-  const storage = nodeCount * 50 * p.storage.ebsPerGbMonth;
-  const compute = controlPlane + workerNodes + nat + storage;
+  const dataTransfer = p.networking.avgDataTransferGbPerMonth * p.networking.dataTransferPerGb;
+  const storage = nodeCount * p.storage.ebsGbPerNode * p.storage.ebsPerGbMonth;
+  const compute = controlPlane + workerNodes + nat + dataTransfer + storage;
 
+  // --- Modern tech stack for add-on services ---
   let memory = 0;
   if (features.shortTermMemory || features.sessionManagement) {
-    memory += ADDON_PRICING.redis.cacheNodePerHour * HOURS_PER_MONTH;
+    // ElastiCache Valkey (serverless) for session state
+    const a = ADDON_PRICING.valkey.serverless;
+    const estimatedEcpus = Math.max(a.minEcpus, Math.ceil(peakConcurrent / 100));
+    memory += estimatedEcpus * a.perEcpuHour * HOURS_PER_MONTH;
+    memory += Math.max(a.minStorageGb, workload.monthlyActiveUsers * 0.001) * a.perGbHour * HOURS_PER_MONTH;
   }
   if (features.longTermMemory) {
-    memory +=
-      ADDON_PRICING.opensearch.instancePerHour * HOURS_PER_MONTH +
-      workload.monthlyActiveUsers * 0.05 * ADDON_PRICING.opensearch.storagePerGbMonth;
+    // OpenSearch Serverless for vector search
+    const os = ADDON_PRICING.opensearchServerless;
+    memory += (os.minIndexingOcus + os.minSearchOcus) * os.ocuPerHour * HOURS_PER_MONTH;
+    memory += workload.monthlyActiveUsers * 0.05 * os.storagePerGbMonth;
   }
 
   let gateway = 0;
   if (features.gateway) {
+    const toolCalls = monthlyToolCalls;
     gateway +=
-      (monthlyToolCalls / 1_000_000) * ADDON_PRICING.apiGateway.perMillionRequests +
-      ADDON_PRICING.lambda.perMillionRequests * (monthlyToolCalls / 1_000_000) +
-      monthlyToolCalls * 0.1 * ADDON_PRICING.lambda.perGbSecond;
+      (toolCalls / 1_000_000) * ADDON_PRICING.apiGateway.perMillionRequests;
+    // Lambda for tool execution
+    const lambdaDurationGbSec = toolCalls * (ADDON_PRICING.lambda.avgDurationMs / 1000) * (ADDON_PRICING.lambda.avgMemoryMb / 1024);
+    gateway +=
+      (toolCalls / 1_000_000) * ADDON_PRICING.lambda.perMillionRequests +
+      lambdaDurationGbSec * ADDON_PRICING.lambda.perGbSecond;
   }
 
   let observability = 0;
   if (features.observability) {
+    const cw = ADDON_PRICING.cloudwatch;
     observability +=
-      ADDON_PRICING.cloudwatch.avgLogGbPerMonth *
-        ADDON_PRICING.cloudwatch.logIngestionPerGb +
-      ADDON_PRICING.cloudwatch.dashboardPerMonth * 3 +
-      ADDON_PRICING.cloudwatch.metricsPerMonth * 50;
+      cw.avgLogGbPerMonth * cw.logIngestionPerGb +
+      cw.dashboardPerMonth * 3 +
+      cw.avgCustomMetrics * cw.metricsPerMonth +
+      (monthlySessions / 1_000_000) * cw.xrayTracesPerMillion;
   }
 
   let security = 0;
   if (features.policyEngine) {
-    security += 50;
+    // OPA/Cedar self-hosted + Secrets Manager
+    const sm = ADDON_PRICING.secretsManager;
+    security += sm.avgSecrets * sm.perSecretPerMonth;
+    security += 50; // OPA infra flat estimate
   }
 
   let codeInterpreter = 0;
   if (features.codeInterpreter) {
+    // Dedicated node for sandboxed execution
     codeInterpreter += 1 * p.workerNode.perHour * HOURS_PER_MONTH;
   }
 
   let evaluations = 0;
   if (features.evaluations) {
     const evalCount = monthlySessions * 0.1;
-    evaluations += evalCount * 0.005;
+    evaluations += evalCount * 0.005; // LLM API cost per evaluation
   }
 
   let laborDevelopment = 0;

@@ -17,12 +17,13 @@ export function calculateAll(params: SimulationParams): SimulationResult {
 export function calculateScalingCurve(
   params: SimulationParams,
   maxUsers: number = 50000,
-  points: number = 20
+  points: number = 40
 ): ScalingPoint[] {
   const step = Math.max(1, Math.floor(maxUsers / points));
   const curve: ScalingPoint[] = [];
 
-  for (let users = step; users <= maxUsers; users += step) {
+  // Start from a small number to show base/fixed costs
+  for (let users = Math.max(1, Math.floor(step / 4)); users <= maxUsers; users += step) {
     const p = {
       ...params,
       workload: { ...params.workload, monthlyActiveUsers: users },

@@ -6,7 +6,6 @@ import type {
 } from "./types";
 import {
   AGENTCORE_PRICING,
-  HOURS_PER_MONTH,
   DAYS_PER_MONTH,
 } from "./pricing";
 
@@ -29,9 +28,12 @@ export function calculateAgentCoreCost(
 
   const p = AGENTCORE_PRICING;
 
+  // KEY ADVANTAGE: AgentCore only bills for active processing time
+  // I/O wait (waiting for LLM response, user input) is FREE
+  const activeHours = totalSessionHours * p.runtime.activeProcessingRatio;
   const compute =
-    totalSessionHours * p.runtime.vcpuPerHour +
-    totalSessionHours * 2 * p.runtime.gbPerHour;
+    activeHours * p.runtime.vcpuPerHour +
+    activeHours * 2 * p.runtime.gbPerHour;
 
   let memory = 0;
   if (features.shortTermMemory) {
@@ -50,6 +52,7 @@ export function calculateAgentCoreCost(
       p.gateway.avgToolsPerAgent * p.gateway.perToolMonth;
   }
 
+  // Observability is included free with AgentCore runtime
   const observability = 0;
 
   let security = 0;
@@ -59,10 +62,11 @@ export function calculateAgentCoreCost(
 
   let codeInterpreter = 0;
   if (features.codeInterpreter) {
-    const ciHours = totalSessionHours * 0.3;
+    // Code interpreter also benefits from idle-time-free billing
+    const ciActiveHours = totalSessionHours * 0.3 * p.codeInterpreter.activeProcessingRatio;
     codeInterpreter +=
-      ciHours * p.codeInterpreter.avgVcpu * p.codeInterpreter.vcpuPerHour +
-      ciHours * p.codeInterpreter.avgGb * p.codeInterpreter.gbPerHour;
+      ciActiveHours * p.codeInterpreter.avgVcpu * p.codeInterpreter.vcpuPerHour +
+      ciActiveHours * p.codeInterpreter.avgGb * p.codeInterpreter.gbPerHour;
   }
 
   let evaluations = 0;
@@ -83,7 +87,7 @@ export function calculateAgentCoreCost(
     security,
     codeInterpreter,
     evaluations,
-    laborDevelopment: 0,
+    laborDevelopment: 0, // Managed service — zero labor
     laborOperations: 0,
   };
 
