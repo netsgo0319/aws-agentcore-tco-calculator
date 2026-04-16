@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { useSimulationStore, encodeParamsToURL, decodeParamsFromURL } from "@/store/simulation";
 import { calculateAll, calculateScalingCurve } from "@/lib/calculator";
 import { getHiddenCostInsights } from "@/lib/calculator/hidden-costs";
+import { SCENARIO_PRESETS } from "@/lib/presets";
 import { Header } from "@/components/layout/Header";
 import { ParameterPanel } from "@/components/dashboard/ParameterPanel";
 import { CostSummaryCards } from "@/components/dashboard/CostSummaryCards";
@@ -56,6 +57,19 @@ export default function DashboardPage() {
     <div className="min-h-screen bg-stone-50">
       <Header />
       <div className="max-w-7xl mx-auto px-4 py-6">
+        {/* Scenario badge */}
+        {store.scenarioId && store.scenarioId !== "custom" && (() => {
+          const preset = SCENARIO_PRESETS.find((p) => p.id === store.scenarioId);
+          if (!preset) return null;
+          return (
+            <div className="mb-4 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-stone-100 text-stone-600 text-sm">
+              <span className="font-medium">{locale === "ko" ? preset.nameKo : preset.nameEn}</span>
+              <span className="text-stone-400">|</span>
+              <span className="text-xs text-stone-400">{locale === "ko" ? "시나리오 기반" : "Scenario-based"}</span>
+            </div>
+          );
+        })()}
+
         <div className="flex items-center justify-between mb-6">
           <a href="wizard" className="flex items-center gap-1 text-sm text-stone-500 hover:text-stone-900 transition-colors">
             <ArrowLeft className="w-4 h-4" />

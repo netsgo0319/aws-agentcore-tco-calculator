@@ -1,8 +1,13 @@
-// === AgentCore Pricing (official) ===
+// ============================================================
+// All prices: ap-northeast-2 (Seoul) from AWS Pricing API
+// Last verified: 2026-04-16
+// ============================================================
+
+// === AgentCore Pricing (AmazonBedrockAgentCore) ===
 export const AGENTCORE_PRICING = {
   runtime: {
-    vcpuPerHour: 0.0895,
-    gbPerHour: 0.00945,
+    vcpuPerHour: 0.0895,  // Runtime:Consumption-based:vCPU
+    gbPerHour: 0.00945,   // Runtime:Consumption-based:Memory
     // Key advantage: only active processing time is billed
     // I/O wait and idle time within a session is FREE
     activeProcessingRatio: 0.35, // ~35% of session duration is active compute
@@ -50,7 +55,7 @@ export const EKS_PRICING = {
     instanceType: "m5.xlarge",
     vcpu: 4,
     memoryGb: 16,
-    perHour: 0.192,
+    perHour: 0.236,  // ap-northeast-2 actual price (was 0.192 for us-east-1)
     sessionsPerNode: 20,
     minNodes: 2, // HA minimum
   },
@@ -68,8 +73,8 @@ export const EKS_PRICING = {
 // === ECS Fargate Pricing ===
 export const ECS_PRICING = {
   fargate: {
-    vcpuPerHour: 0.04048,
-    gbPerHour: 0.004445,
+    vcpuPerHour: 0.04656,  // ap-northeast-2 actual price (was 0.04048 for us-east-1)
+    gbPerHour: 0.00511,    // ap-northeast-2 actual price (was 0.004445 for us-east-1)
     vcpuPerTask: 1,
     gbPerTask: 2,
     sessionsPerTask: 10,
@@ -87,7 +92,7 @@ export const EC2_PRICING = {
     instanceType: "m5.xlarge",
     vcpu: 4,
     memoryGb: 16,
-    perHour: 0.192,
+    perHour: 0.236,  // ap-northeast-2 actual price
     sessionsPerInstance: 15,
     minInstances: 2, // HA minimum
   },
