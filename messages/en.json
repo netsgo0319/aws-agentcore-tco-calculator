@@ -65,5 +65,9 @@
     "eks": "EKS",
     "ecs": "ECS",
     "ec2": "EC2"
+  },
+  "deploy": {
+    "tabSimulation": "Cost Simulation",
+    "tabLiveTest": "Live Deploy Test"
   }
 }

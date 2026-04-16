@@ -12,6 +12,8 @@ import { CostSummaryCards } from "@/components/dashboard/CostSummaryCards";
 import { CostBreakdownChart } from "@/components/dashboard/CostBreakdownChart";
 import { ScalingCurve } from "@/components/dashboard/ScalingCurve";
 import { HiddenCostHighlight } from "@/components/dashboard/HiddenCostHighlight";
+import { DeployTab } from "@/components/deploy/DeployTab";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Share2, ArrowLeft } from "lucide-react";
 
 export default function DashboardPage() {
@@ -61,17 +63,30 @@ export default function DashboardPage() {
           </button>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-6">
-          <ParameterPanel />
-          <div className="space-y-6">
-            <CostSummaryCards result={result} />
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-              <CostBreakdownChart result={result} />
-              <ScalingCurve data={scalingData} />
+        <Tabs defaultValue="simulation" className="w-full">
+          <TabsList className="mb-6">
+            <TabsTrigger value="simulation">{t("deploy.tabSimulation")}</TabsTrigger>
+            <TabsTrigger value="deploy">{t("deploy.tabLiveTest")}</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="simulation">
+            <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-6">
+              <ParameterPanel />
+              <div className="space-y-6">
+                <CostSummaryCards result={result} />
+                <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                  <CostBreakdownChart result={result} />
+                  <ScalingCurve data={scalingData} />
+                </div>
+                <HiddenCostHighlight insights={hiddenInsights} />
+              </div>
             </div>
-            <HiddenCostHighlight insights={hiddenInsights} />
-          </div>
-        </div>
+          </TabsContent>
+
+          <TabsContent value="deploy">
+            <DeployTab />
+          </TabsContent>
+        </Tabs>
       </div>
     </div>
   );

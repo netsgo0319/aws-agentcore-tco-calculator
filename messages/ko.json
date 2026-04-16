@@ -65,5 +65,9 @@
     "eks": "EKS",
     "ecs": "ECS",
     "ec2": "EC2"
+  },
+  "deploy": {
+    "tabSimulation": "비용 시뮬레이션",
+    "tabLiveTest": "실제 배포 테스트"
   }
 }
