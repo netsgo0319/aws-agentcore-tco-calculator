@@ -37,7 +37,10 @@ function SliderField({
         min={min}
         max={max}
         step={step}
-        onValueChange={([v]) => onChange(v)}
+        onValueChange={(newValue) => {
+          const v = Array.isArray(newValue) ? newValue[0] : newValue;
+          if (v !== undefined) onChange(v);
+        }}
         className="w-full"
       />
     </div>
