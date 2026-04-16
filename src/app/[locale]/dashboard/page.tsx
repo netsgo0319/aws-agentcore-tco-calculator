@@ -13,7 +13,7 @@ import { CostBreakdownChart } from "@/components/dashboard/CostBreakdownChart";
 import { ScalingCurve } from "@/components/dashboard/ScalingCurve";
 import { HiddenCostHighlight } from "@/components/dashboard/HiddenCostHighlight";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Share2, ArrowLeft, Rocket } from "lucide-react";
+import { Share2, ArrowLeft, Rocket, FileDown } from "lucide-react";
 
 export default function DashboardPage() {
   const t = useTranslations();
@@ -47,6 +47,11 @@ export default function DashboardPage() {
     navigator.clipboard.writeText(url);
   }
 
+  async function handleDownloadReport() {
+    const { generatePdfReport } = await import("@/lib/report");
+    await generatePdfReport(params, result, hiddenInsights, locale);
+  }
+
   return (
     <div className="min-h-screen bg-stone-50">
       <Header />
@@ -56,11 +61,18 @@ export default function DashboardPage() {
             <ArrowLeft className="w-4 h-4" />
             {t("dashboard.backToWizard")}
           </a>
-          <button onClick={handleShare}
-            className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg border border-stone-300 hover:bg-stone-100 transition-colors">
-            <Share2 className="w-4 h-4" />
-            {t("common.share")}
-          </button>
+          <div className="flex items-center gap-2">
+            <button onClick={handleDownloadReport}
+              className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg border border-stone-300 hover:bg-stone-100 transition-colors">
+              <FileDown className="w-4 h-4" />
+              {locale === "ko" ? "리포트 다운로드" : "Download Report"}
+            </button>
+            <button onClick={handleShare}
+              className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg border border-stone-300 hover:bg-stone-100 transition-colors">
+              <Share2 className="w-4 h-4" />
+              {t("common.share")}
+            </button>
+          </div>
         </div>
 
         <Tabs defaultValue="simulation" className="w-full">
