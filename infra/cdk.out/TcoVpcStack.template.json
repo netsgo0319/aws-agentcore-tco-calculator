@@ -1,0 +1,524 @@
+{
+ "Resources": {
+  "TcoVpcA73FB089": {
+   "Type": "AWS::EC2::VPC",
+   "Properties": {
+    "CidrBlock": "10.0.0.0/16",
+    "EnableDnsHostnames": true,
+    "EnableDnsSupport": true,
+    "InstanceTenancy": "default",
+    "Tags": [
+     {
+      "Key": "Name",
+      "Value": "TcoVpcStack/TcoVpc"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "TcoVpcStack/TcoVpc/Resource"
+   }
+  },
+  "TcoVpcPublicSubnet1Subnet485D7F51": {
+   "Type": "AWS::EC2::Subnet",
+   "Properties": {
+    "AvailabilityZone": "ap-northeast-2a",
+    "CidrBlock": "10.0.0.0/24",
+    "MapPublicIpOnLaunch": true,
+    "Tags": [
+     {
+      "Key": "aws-cdk:subnet-name",
+      "Value": "Public"
+     },
+     {
+      "Key": "aws-cdk:subnet-type",
+      "Value": "Public"
+     },
+     {
+      "Key": "kubernetes.io/role/elb",
+      "Value": "1"
+     },
+     {
+      "Key": "Name",
+      "Value": "TcoVpcStack/TcoVpc/PublicSubnet1"
+     }
+    ],
+    "VpcId": {
+     "Ref": "TcoVpcA73FB089"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TcoVpcStack/TcoVpc/PublicSubnet1/Subnet"
+   }
+  },
+  "TcoVpcPublicSubnet1RouteTable81DA7E51": {
+   "Type": "AWS::EC2::RouteTable",
+   "Properties": {
+    "Tags": [
+     {
+      "Key": "kubernetes.io/role/elb",
+      "Value": "1"
+     },
+     {
+      "Key": "Name",
+      "Value": "TcoVpcStack/TcoVpc/PublicSubnet1"
+     }
+    ],
+    "VpcId": {
+     "Ref": "TcoVpcA73FB089"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TcoVpcStack/TcoVpc/PublicSubnet1/RouteTable"
+   }
+  },
+  "TcoVpcPublicSubnet1RouteTableAssociationE036EFFC": {
+   "Type": "AWS::EC2::SubnetRouteTableAssociation",
+   "Properties": {
+    "RouteTableId": {
+     "Ref": "TcoVpcPublicSubnet1RouteTable81DA7E51"
+    },
+    "SubnetId": {
+     "Ref": "TcoVpcPublicSubnet1Subnet485D7F51"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TcoVpcStack/TcoVpc/PublicSubnet1/RouteTableAssociation"
+   }
+  },
+  "TcoVpcPublicSubnet1DefaultRouteEE3822E1": {
+   "Type": "AWS::EC2::Route",
+   "Properties": {
+    "DestinationCidrBlock": "0.0.0.0/0",
+    "GatewayId": {
+     "Ref": "TcoVpcIGW316B3037"
+    },
+    "RouteTableId": {
+     "Ref": "TcoVpcPublicSubnet1RouteTable81DA7E51"
+    }
+   },
+   "DependsOn": [
+    "TcoVpcVPCGWC0E0700D"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "TcoVpcStack/TcoVpc/PublicSubnet1/DefaultRoute"
+   }
+  },
+  "TcoVpcPublicSubnet1EIPC7C0EE5F": {
+   "Type": "AWS::EC2::EIP",
+   "Properties": {
+    "Domain": "vpc",
+    "Tags": [
+     {
+      "Key": "kubernetes.io/role/elb",
+      "Value": "1"
+     },
+     {
+      "Key": "Name",
+      "Value": "TcoVpcStack/TcoVpc/PublicSubnet1"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "TcoVpcStack/TcoVpc/PublicSubnet1/EIP"
+   }
+  },
+  "TcoVpcPublicSubnet1NATGateway5AA45E11": {
+   "Type": "AWS::EC2::NatGateway",
+   "Properties": {
+    "AllocationId": {
+     "Fn::GetAtt": [
+      "TcoVpcPublicSubnet1EIPC7C0EE5F",
+      "AllocationId"
+     ]
+    },
+    "SubnetId": {
+     "Ref": "TcoVpcPublicSubnet1Subnet485D7F51"
+    },
+    "Tags": [
+     {
+      "Key": "kubernetes.io/role/elb",
+      "Value": "1"
+     },
+     {
+      "Key": "Name",
+      "Value": "TcoVpcStack/TcoVpc/PublicSubnet1"
+     }
+    ]
+   },
+   "DependsOn": [
+    "TcoVpcPublicSubnet1DefaultRouteEE3822E1",
+    "TcoVpcPublicSubnet1RouteTableAssociationE036EFFC"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "TcoVpcStack/TcoVpc/PublicSubnet1/NATGateway"
+   }
+  },
+  "TcoVpcPublicSubnet2Subnet4CF57985": {
+   "Type": "AWS::EC2::Subnet",
+   "Properties": {
+    "AvailabilityZone": "ap-northeast-2b",
+    "CidrBlock": "10.0.1.0/24",
+    "MapPublicIpOnLaunch": true,
+    "Tags": [
+     {
+      "Key": "aws-cdk:subnet-name",
+      "Value": "Public"
+     },
+     {
+      "Key": "aws-cdk:subnet-type",
+      "Value": "Public"
+     },
+     {
+      "Key": "kubernetes.io/role/elb",
+      "Value": "1"
+     },
+     {
+      "Key": "Name",
+      "Value": "TcoVpcStack/TcoVpc/PublicSubnet2"
+     }
+    ],
+    "VpcId": {
+     "Ref": "TcoVpcA73FB089"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TcoVpcStack/TcoVpc/PublicSubnet2/Subnet"
+   }
+  },
+  "TcoVpcPublicSubnet2RouteTable04A76A39": {
+   "Type": "AWS::EC2::RouteTable",
+   "Properties": {
+    "Tags": [
+     {
+      "Key": "kubernetes.io/role/elb",
+      "Value": "1"
+     },
+     {
+      "Key": "Name",
+      "Value": "TcoVpcStack/TcoVpc/PublicSubnet2"
+     }
+    ],
+    "VpcId": {
+     "Ref": "TcoVpcA73FB089"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TcoVpcStack/TcoVpc/PublicSubnet2/RouteTable"
+   }
+  },
+  "TcoVpcPublicSubnet2RouteTableAssociationFBB78EEA": {
+   "Type": "AWS::EC2::SubnetRouteTableAssociation",
+   "Properties": {
+    "RouteTableId": {
+     "Ref": "TcoVpcPublicSubnet2RouteTable04A76A39"
+    },
+    "SubnetId": {
+     "Ref": "TcoVpcPublicSubnet2Subnet4CF57985"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TcoVpcStack/TcoVpc/PublicSubnet2/RouteTableAssociation"
+   }
+  },
+  "TcoVpcPublicSubnet2DefaultRoute48B55043": {
+   "Type": "AWS::EC2::Route",
+   "Properties": {
+    "DestinationCidrBlock": "0.0.0.0/0",
+    "GatewayId": {
+     "Ref": "TcoVpcIGW316B3037"
+    },
+    "RouteTableId": {
+     "Ref": "TcoVpcPublicSubnet2RouteTable04A76A39"
+    }
+   },
+   "DependsOn": [
+    "TcoVpcVPCGWC0E0700D"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "TcoVpcStack/TcoVpc/PublicSubnet2/DefaultRoute"
+   }
+  },
+  "TcoVpcPrivateSubnet1SubnetAD26150B": {
+   "Type": "AWS::EC2::Subnet",
+   "Properties": {
+    "AvailabilityZone": "ap-northeast-2a",
+    "CidrBlock": "10.0.2.0/24",
+    "MapPublicIpOnLaunch": false,
+    "Tags": [
+     {
+      "Key": "aws-cdk:subnet-name",
+      "Value": "Private"
+     },
+     {
+      "Key": "aws-cdk:subnet-type",
+      "Value": "Private"
+     },
+     {
+      "Key": "kubernetes.io/role/internal-elb",
+      "Value": "1"
+     },
+     {
+      "Key": "Name",
+      "Value": "TcoVpcStack/TcoVpc/PrivateSubnet1"
+     }
+    ],
+    "VpcId": {
+     "Ref": "TcoVpcA73FB089"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TcoVpcStack/TcoVpc/PrivateSubnet1/Subnet"
+   }
+  },
+  "TcoVpcPrivateSubnet1RouteTable63660940": {
+   "Type": "AWS::EC2::RouteTable",
+   "Properties": {
+    "Tags": [
+     {
+      "Key": "kubernetes.io/role/internal-elb",
+      "Value": "1"
+     },
+     {
+      "Key": "Name",
+      "Value": "TcoVpcStack/TcoVpc/PrivateSubnet1"
+     }
+    ],
+    "VpcId": {
+     "Ref": "TcoVpcA73FB089"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TcoVpcStack/TcoVpc/PrivateSubnet1/RouteTable"
+   }
+  },
+  "TcoVpcPrivateSubnet1RouteTableAssociationB1867570": {
+   "Type": "AWS::EC2::SubnetRouteTableAssociation",
+   "Properties": {
+    "RouteTableId": {
+     "Ref": "TcoVpcPrivateSubnet1RouteTable63660940"
+    },
+    "SubnetId": {
+     "Ref": "TcoVpcPrivateSubnet1SubnetAD26150B"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TcoVpcStack/TcoVpc/PrivateSubnet1/RouteTableAssociation"
+   }
+  },
+  "TcoVpcPrivateSubnet1DefaultRoute8F1CA369": {
+   "Type": "AWS::EC2::Route",
+   "Properties": {
+    "DestinationCidrBlock": "0.0.0.0/0",
+    "NatGatewayId": {
+     "Ref": "TcoVpcPublicSubnet1NATGateway5AA45E11"
+    },
+    "RouteTableId": {
+     "Ref": "TcoVpcPrivateSubnet1RouteTable63660940"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TcoVpcStack/TcoVpc/PrivateSubnet1/DefaultRoute"
+   }
+  },
+  "TcoVpcPrivateSubnet2SubnetA5651BF9": {
+   "Type": "AWS::EC2::Subnet",
+   "Properties": {
+    "AvailabilityZone": "ap-northeast-2b",
+    "CidrBlock": "10.0.3.0/24",
+    "MapPublicIpOnLaunch": false,
+    "Tags": [
+     {
+      "Key": "aws-cdk:subnet-name",
+      "Value": "Private"
+     },
+     {
+      "Key": "aws-cdk:subnet-type",
+      "Value": "Private"
+     },
+     {
+      "Key": "kubernetes.io/role/internal-elb",
+      "Value": "1"
+     },
+     {
+      "Key": "Name",
+      "Value": "TcoVpcStack/TcoVpc/PrivateSubnet2"
+     }
+    ],
+    "VpcId": {
+     "Ref": "TcoVpcA73FB089"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TcoVpcStack/TcoVpc/PrivateSubnet2/Subnet"
+   }
+  },
+  "TcoVpcPrivateSubnet2RouteTable89479F94": {
+   "Type": "AWS::EC2::RouteTable",
+   "Properties": {
+    "Tags": [
+     {
+      "Key": "kubernetes.io/role/internal-elb",
+      "Value": "1"
+     },
+     {
+      "Key": "Name",
+      "Value": "TcoVpcStack/TcoVpc/PrivateSubnet2"
+     }
+    ],
+    "VpcId": {
+     "Ref": "TcoVpcA73FB089"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TcoVpcStack/TcoVpc/PrivateSubnet2/RouteTable"
+   }
+  },
+  "TcoVpcPrivateSubnet2RouteTableAssociation489FFED1": {
+   "Type": "AWS::EC2::SubnetRouteTableAssociation",
+   "Properties": {
+    "RouteTableId": {
+     "Ref": "TcoVpcPrivateSubnet2RouteTable89479F94"
+    },
+    "SubnetId": {
+     "Ref": "TcoVpcPrivateSubnet2SubnetA5651BF9"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TcoVpcStack/TcoVpc/PrivateSubnet2/RouteTableAssociation"
+   }
+  },
+  "TcoVpcPrivateSubnet2DefaultRouteCE39F83F": {
+   "Type": "AWS::EC2::Route",
+   "Properties": {
+    "DestinationCidrBlock": "0.0.0.0/0",
+    "NatGatewayId": {
+     "Ref": "TcoVpcPublicSubnet1NATGateway5AA45E11"
+    },
+    "RouteTableId": {
+     "Ref": "TcoVpcPrivateSubnet2RouteTable89479F94"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TcoVpcStack/TcoVpc/PrivateSubnet2/DefaultRoute"
+   }
+  },
+  "TcoVpcIGW316B3037": {
+   "Type": "AWS::EC2::InternetGateway",
+   "Properties": {
+    "Tags": [
+     {
+      "Key": "Name",
+      "Value": "TcoVpcStack/TcoVpc"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "TcoVpcStack/TcoVpc/IGW"
+   }
+  },
+  "TcoVpcVPCGWC0E0700D": {
+   "Type": "AWS::EC2::VPCGatewayAttachment",
+   "Properties": {
+    "InternetGatewayId": {
+     "Ref": "TcoVpcIGW316B3037"
+    },
+    "VpcId": {
+     "Ref": "TcoVpcA73FB089"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TcoVpcStack/TcoVpc/VPCGW"
+   }
+  },
+  "CDKMetadata": {
+   "Type": "AWS::CDK::Metadata",
+   "Properties": {
+    "Analytics": "v2:deflate64:H4sIAAAAAAAA/0WOzQqDMBCEn8V7TFXsA4iU4qUVLV7LGrc0/iRiNkoR371Yi55m5mMYJuDB2eOeA5NxRdW4rSz5nBOIhsFknigCPhe9YPFLFWnMUlu2UuS2VEgrO1ymLeEDyhYPfrDIGC0kkNRqL6/mkqSr3ICuQDjBh6WDHIHwGE4U4aBwL2xP/ikiAvHuUNHCMjTaDuK3e7fUW1qY0hXy2pzGIOR+yH2nNlK6g1UkO+TZpl/RwMIOBAEAAA=="
+   },
+   "Metadata": {
+    "aws:cdk:path": "TcoVpcStack/CDKMetadata/Default"
+   }
+  }
+ },
+ "Outputs": {
+  "VpcId": {
+   "Value": {
+    "Ref": "TcoVpcA73FB089"
+   }
+  },
+  "ExportsOutputRefTcoVpcPrivateSubnet1SubnetAD26150B3BC819CD": {
+   "Value": {
+    "Ref": "TcoVpcPrivateSubnet1SubnetAD26150B"
+   },
+   "Export": {
+    "Name": "TcoVpcStack:ExportsOutputRefTcoVpcPrivateSubnet1SubnetAD26150B3BC819CD"
+   }
+  },
+  "ExportsOutputRefTcoVpcPrivateSubnet2SubnetA5651BF92BB3BFBB": {
+   "Value": {
+    "Ref": "TcoVpcPrivateSubnet2SubnetA5651BF9"
+   },
+   "Export": {
+    "Name": "TcoVpcStack:ExportsOutputRefTcoVpcPrivateSubnet2SubnetA5651BF92BB3BFBB"
+   }
+  },
+  "ExportsOutputRefTcoVpcA73FB089593CC5C0": {
+   "Value": {
+    "Ref": "TcoVpcA73FB089"
+   },
+   "Export": {
+    "Name": "TcoVpcStack:ExportsOutputRefTcoVpcA73FB089593CC5C0"
+   }
+  },
+  "ExportsOutputRefTcoVpcPublicSubnet1Subnet485D7F5196854115": {
+   "Value": {
+    "Ref": "TcoVpcPublicSubnet1Subnet485D7F51"
+   },
+   "Export": {
+    "Name": "TcoVpcStack:ExportsOutputRefTcoVpcPublicSubnet1Subnet485D7F5196854115"
+   }
+  },
+  "ExportsOutputRefTcoVpcPublicSubnet2Subnet4CF57985EF206690": {
+   "Value": {
+    "Ref": "TcoVpcPublicSubnet2Subnet4CF57985"
+   },
+   "Export": {
+    "Name": "TcoVpcStack:ExportsOutputRefTcoVpcPublicSubnet2Subnet4CF57985EF206690"
+   }
+  }
+ },
+ "Parameters": {
+  "BootstrapVersion": {
+   "Type": "AWS::SSM::Parameter::Value<String>",
+   "Default": "/cdk-bootstrap/hnb659fds/version",
+   "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]"
+  }
+ },
+ "Rules": {
+  "CheckBootstrapVersion": {
+   "Assertions": [
+    {
+     "Assert": {
+      "Fn::Not": [
+       {
+        "Fn::Contains": [
+         [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+         ],
+         {
+          "Ref": "BootstrapVersion"
+         }
+        ]
+       }
+      ]
+     },
+     "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI."
+    }
+   ]
+  }
+ }
+}

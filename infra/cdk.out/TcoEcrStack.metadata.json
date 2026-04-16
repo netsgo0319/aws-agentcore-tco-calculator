@@ -1,0 +1,44 @@
+{
+  "/TcoEcrStack/RepoUri": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "RepoUri"
+    }
+  ],
+  "/TcoEcrStack/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/TcoEcrStack/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/TcoEcrStack/TcoAgentRepo/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "TcoAgentRepoA92AD57A"
+    }
+  ],
+  "/TcoEcrStack/CDKMetadata/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CDKMetadata"
+    }
+  ],
+  "/TcoEcrStack/Exports/Output{\"Fn::GetAtt\":[\"TcoAgentRepoA92AD57A\",\"Arn\"]}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputFnGetAttTcoAgentRepoA92AD57AArn0B43B566"
+    }
+  ],
+  "/TcoEcrStack/Exports/Output{\"Ref\":\"TcoAgentRepoA92AD57A\"}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputRefTcoAgentRepoA92AD57A9641618F"
+    }
+  ]
+}

@@ -3,6 +3,7 @@ import * as ec2 from "aws-cdk-lib/aws-ec2";
 import * as ecr from "aws-cdk-lib/aws-ecr";
 import * as eks from "aws-cdk-lib/aws-eks";
 import * as iam from "aws-cdk-lib/aws-iam";
+import { KubectlV31Layer } from "@aws-cdk/lambda-layer-kubectl-v31";
 import { Construct } from "constructs";
 
 interface EksStackProps extends cdk.StackProps {
@@ -18,6 +19,7 @@ export class EksStack extends cdk.Stack {
       vpc: props.vpc,
       clusterName: "tco-agent-eks",
       version: eks.KubernetesVersion.V1_31,
+      kubectlLayer: new KubectlV31Layer(this, "KubectlLayer"),
       defaultCapacity: 2,
       defaultCapacityInstance: ec2.InstanceType.of(ec2.InstanceClass.M5, ec2.InstanceSize.XLARGE),
     });
