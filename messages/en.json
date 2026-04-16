@@ -1,0 +1,69 @@
+{
+  "common": {
+    "title": "AgentCore TCO Comparison Tool",
+    "subtitle": "AWS AgentCore vs Self-Managed Cost Simulator",
+    "startWizard": "Start Simulation",
+    "share": "Share",
+    "copied": "Link copied",
+    "monthly": "mo",
+    "perMonth": "/mo",
+    "savings": "savings",
+    "moreExpensive": "more expensive"
+  },
+  "wizard": {
+    "step1Title": "Select Scenario",
+    "step1Desc": "Choose your AI agent use case",
+    "step2Title": "Workload Settings",
+    "step2Desc": "Configure expected usage",
+    "step3Title": "Feature Selection",
+    "step3Desc": "Select required AgentCore features",
+    "next": "Next",
+    "prev": "Back",
+    "viewDashboard": "View Results",
+    "custom": "Custom",
+    "customDesc": "Configure manually"
+  },
+  "params": {
+    "monthlyActiveUsers": "Monthly Active Users",
+    "sessionsPerDay": "Sessions per User per Day",
+    "turnsPerSession": "Turns per Session",
+    "sessionDuration": "Avg Session Duration (min)",
+    "toolCallRate": "Tool Call Rate per Turn",
+    "includeLabor": "Include Labor Costs",
+    "engineerSalary": "Engineer Monthly Salary ($)",
+    "amortizationMonths": "Amortization Period (months)"
+  },
+  "features": {
+    "sessionManagement": "Session Management",
+    "shortTermMemory": "Short-term Memory",
+    "longTermMemory": "Long-term Memory",
+    "gateway": "Tool Orchestration (Gateway)",
+    "observability": "Observability",
+    "policyEngine": "Policy Engine",
+    "codeInterpreter": "Code Interpreter",
+    "evaluations": "Evaluations"
+  },
+  "dashboard": {
+    "costSummary": "Monthly Cost Summary",
+    "costBreakdown": "Cost Breakdown",
+    "scalingCurve": "Scaling Curve",
+    "hiddenCosts": "Hidden Cost Highlights",
+    "backToWizard": "Back to Settings",
+    "compute": "Compute",
+    "memory": "Memory/DB",
+    "gateway": "Gateway",
+    "observability": "Observability",
+    "security": "Security",
+    "codeInterpreter": "Code Interpreter",
+    "evaluations": "Evaluations",
+    "laborDev": "Dev Labor",
+    "laborOps": "Ops Labor",
+    "vsAgentCore": "vs AgentCore"
+  },
+  "providers": {
+    "agentcore": "AgentCore",
+    "eks": "EKS",
+    "ecs": "ECS",
+    "ec2": "EC2"
+  }
+}
