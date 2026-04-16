@@ -105,6 +105,21 @@ export default function DashboardPage() {
                   <ScalingCurve data={scalingData} currentUsers={params.workload.monthlyActiveUsers} />
                 </div>
                 <HiddenCostHighlight insights={hiddenInsights} />
+
+                {/* Pricing basis info */}
+                <div className="bg-stone-100 rounded-xl p-4 text-xs text-stone-500 space-y-1">
+                  <p className="font-semibold text-stone-600">
+                    {locale === "ko" ? "가격 산정 기준" : "Pricing Basis"}
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-0.5">
+                    <p>{locale === "ko" ? "리전" : "Region"}: <span className="font-mono text-stone-700">ap-northeast-2 (Seoul)</span></p>
+                    <p>{locale === "ko" ? "가격 소스" : "Price Source"}: <span className="text-stone-700">AWS Pricing API (2026-04-16)</span></p>
+                    <p>EKS/EC2: <span className="font-mono text-stone-700">m5.xlarge</span> (4 vCPU, 16 GiB) @ <span className="font-mono text-stone-700">$0.236/hr</span></p>
+                    <p>ECS: <span className="font-mono text-stone-700">Fargate</span> @ <span className="font-mono text-stone-700">$0.04656/vCPU-hr + $0.00511/GB-hr</span></p>
+                    <p>{locale === "ko" ? "세션/메모리" : "Session/Memory"}: <span className="font-mono text-stone-700">ElastiCache Valkey Serverless</span></p>
+                    <p>{locale === "ko" ? "벡터 검색" : "Vector Search"}: <span className="font-mono text-stone-700">OpenSearch Serverless (4 OCU min)</span></p>
+                  </div>
+                </div>
               </div>
             </div>
           </TabsContent>
