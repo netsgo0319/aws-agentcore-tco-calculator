@@ -1,17 +1,30 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useState } from "react";
+import { useTranslations, useLocale } from "next-intl";
 import { useSimulationStore } from "@/store/simulation";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
+import { HelpCircle } from "lucide-react";
 import type { FeatureFlags } from "@/lib/calculator/types";
 
 const FEATURE_KEYS: (keyof FeatureFlags)[] = [
   "sessionManagement", "shortTermMemory", "longTermMemory", "gateway",
   "observability", "policyEngine", "codeInterpreter", "evaluations",
 ];
+
+const FEATURE_TIPS: Record<keyof FeatureFlags, { ko: string; en: string }> = {
+  sessionManagement: { ko: "사용자별 대화 세션 격리 및 상태 유지", en: "Per-user session isolation and state management" },
+  shortTermMemory: { ko: "현재 대화 내 이전 턴 맥락 기억", en: "Remember context from previous turns" },
+  longTermMemory: { ko: "세션 간 사용자 선호도/과거 대화 기억", en: "Persist preferences across sessions" },
+  gateway: { ko: "외부 API, DB, 도구 호출 기능", en: "Call external APIs, databases, tools" },
+  observability: { ko: "추적, 로깅, 모니터링", en: "Tracing, logging, monitoring" },
+  policyEngine: { ko: "도구/데이터 접근 제어", en: "Tool and data access control" },
+  codeInterpreter: { ko: "샌드박스 Python 코드 실행", en: "Sandboxed Python code execution" },
+  evaluations: { ko: "에이전트 응답 품질 자동 평가", en: "Auto-evaluate agent response quality" },
+};
 
 interface MiniSliderProps {
   label: string;
@@ -37,7 +50,9 @@ function MiniSlider({ label, value, min, max, step, onChange, format = (v) => v.
 
 export function ParameterPanel() {
   const t = useTranslations();
+  const locale = useLocale();
   const { workload, setWorkload, features, setFeatures, labor, setLabor } = useSimulationStore();
+  const [hoveredFeature, setHoveredFeature] = useState<string | null>(null);
 
   return (
     <aside className="space-y-5 p-4 bg-white rounded-xl border border-stone-200 overflow-y-auto max-h-[calc(100vh-8rem)]">
@@ -55,10 +70,25 @@ export function ParameterPanel() {
 
       <h3 className="text-sm font-semibold text-stone-900">{t("wizard.step3Title")}</h3>
 
-      <div className="space-y-3">
+      <div className="space-y-2">
         {FEATURE_KEYS.map((key) => (
-          <div key={key} className="flex items-center justify-between">
-            <Label htmlFor={`panel-${key}`} className="text-xs text-stone-600">{t(`features.${key}`)}</Label>
+          <div key={key} className="flex items-center justify-between py-1">
+            <div className="flex items-center gap-1 relative">
+              <Label htmlFor={`panel-${key}`} className="text-xs text-stone-600">{t(`features.${key}`)}</Label>
+              <button
+                type="button"
+                className="text-stone-300 hover:text-stone-500 transition-colors"
+                onMouseEnter={() => setHoveredFeature(key)}
+                onMouseLeave={() => setHoveredFeature(null)}
+              >
+                <HelpCircle className="w-3 h-3" />
+              </button>
+              {hoveredFeature === key && (
+                <div className="absolute left-0 top-full mt-1 z-50 w-56 p-2 text-[10px] text-stone-600 bg-white rounded-lg border border-stone-200 shadow-lg leading-relaxed">
+                  {locale === "ko" ? FEATURE_TIPS[key].ko : FEATURE_TIPS[key].en}
+                </div>
+              )}
+            </div>
             <Switch id={`panel-${key}`} checked={features[key]} onCheckedChange={(checked: boolean) => setFeatures({ [key]: checked })} />
           </div>
         ))}
