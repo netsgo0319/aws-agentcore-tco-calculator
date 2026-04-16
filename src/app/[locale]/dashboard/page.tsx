@@ -76,7 +76,7 @@ export default function DashboardPage() {
                 <CostSummaryCards result={result} />
                 <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
                   <CostBreakdownChart result={result} />
-                  <ScalingCurve data={scalingData} />
+                  <ScalingCurve data={scalingData} currentUsers={params.workload.monthlyActiveUsers} />
                 </div>
                 <HiddenCostHighlight insights={hiddenInsights} />
               </div>
