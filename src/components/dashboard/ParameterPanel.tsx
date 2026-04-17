@@ -104,13 +104,26 @@ export function ParameterPanel() {
         {labor.includeLabor && (
           <>
             <MiniSlider label={t("params.engineerSalary")} value={labor.engineerMonthlySalary} min={300} max={1500} step={50} onChange={(v) => setLabor({ engineerMonthlySalary: v })} format={(v) => `${v.toLocaleString()}만원`} />
-            <div className="relative">
-              <MiniSlider label={t("params.amortizationMonths")} value={labor.amortizationMonths} min={6} max={36} step={1} onChange={(v) => setLabor({ amortizationMonths: v })} format={(v) => `${v}${locale === "ko" ? "개월" : "mo"}`} />
-              <div className="mt-1 text-[10px] text-stone-400 leading-tight">
+            <MiniSlider label={t("params.amortizationMonths")} value={labor.amortizationMonths} min={6} max={36} step={1} onChange={(v) => setLabor({ amortizationMonths: v })} format={(v) => `${v}${locale === "ko" ? "개월" : "mo"}`} />
+            <div className="mt-2 p-2.5 bg-stone-50 rounded-lg text-[10px] text-stone-500 leading-relaxed">
+              <p className="font-semibold text-stone-600 mb-1">
+                {locale === "ko" ? "계산 예시" : "Example"}
+              </p>
+              <p>
                 {locale === "ko"
-                  ? "직접 구축 비용을 이 기간에 걸쳐 월별로 분산합니다. 짧으면 월 비용 높아지고, 길면 낮아집니다."
-                  : "Spreads the build cost over this period. Shorter = higher monthly cost."}
-              </div>
+                  ? `세션관리 직접 구축 = 개발자 2개월 투입`
+                  : `Session mgmt build = 2 months of engineer time`}
+              </p>
+              <p>
+                {locale === "ko"
+                  ? `2개월 × ${labor.engineerMonthlySalary.toLocaleString()}만원 = ${(2 * labor.engineerMonthlySalary).toLocaleString()}만원`
+                  : `2mo × ₩${labor.engineerMonthlySalary.toLocaleString()}0K = ₩${(2 * labor.engineerMonthlySalary).toLocaleString()}0K`}
+              </p>
+              <p className="font-semibold text-stone-700">
+                {locale === "ko"
+                  ? `→ ${labor.amortizationMonths}개월 분산 = 월 ${Math.round((2 * labor.engineerMonthlySalary) / labor.amortizationMonths).toLocaleString()}만원`
+                  : `→ over ${labor.amortizationMonths}mo = ₩${Math.round((2 * labor.engineerMonthlySalary) / labor.amortizationMonths).toLocaleString()}0K/mo`}
+              </p>
             </div>
           </>
         )}
