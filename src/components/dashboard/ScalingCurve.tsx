@@ -1,6 +1,7 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useMemo } from "react";
+import { useTranslations, useLocale } from "next-intl";
 import {
   LineChart,
   Line,
@@ -12,6 +13,7 @@ import {
   CartesianGrid,
   ReferenceLine,
 } from "recharts";
+import { fmtCostAxis, fmtCostTooltip, toDisplayCurrency } from "@/lib/currency";
 import type { ScalingPoint } from "@/lib/calculator";
 
 interface ScalingCurveProps {
@@ -28,6 +30,19 @@ const LINE_COLORS = {
 
 export function ScalingCurve({ data, currentUsers }: ScalingCurveProps) {
   const t = useTranslations();
+  const locale = useLocale();
+
+  const displayData = useMemo(
+    () =>
+      data.map((d) => ({
+        users: d.users,
+        agentcore: toDisplayCurrency(d.agentcore, locale),
+        eks: toDisplayCurrency(d.eks, locale),
+        ecs: toDisplayCurrency(d.ecs, locale),
+        ec2: toDisplayCurrency(d.ec2, locale),
+      })),
+    [data, locale]
+  );
 
   return (
     <div className="bg-white rounded-xl border border-stone-200 p-4">
@@ -38,7 +53,7 @@ export function ScalingCurve({ data, currentUsers }: ScalingCurveProps) {
         </p>
       )}
       <ResponsiveContainer width="100%" height={320}>
-        <LineChart data={data}>
+        <LineChart data={displayData}>
           <CartesianGrid strokeDasharray="3 3" stroke="#e7e5e4" />
           <XAxis
             dataKey="users"
@@ -46,19 +61,24 @@ export function ScalingCurve({ data, currentUsers }: ScalingCurveProps) {
             fontSize={11}
           />
           <YAxis
-            tickFormatter={(v) => `$${(v / 1000).toFixed(0)}k`}
+            tickFormatter={(v) => {
+              if (locale === "en") return v >= 1000 ? `$${(v / 1000).toFixed(0)}k` : `$${Math.round(v)}`;
+              if (v >= 100000000) return `${(v / 100000000).toFixed(1)}억`;
+              if (v >= 10000) return `${(v / 10000).toFixed(0)}만`;
+              return `${Math.round(v).toLocaleString()}`;
+            }}
             fontSize={11}
           />
           <Tooltip
-            formatter={(value, name) => [
-              `$${Number(value).toLocaleString(undefined, { maximumFractionDigits: 0 })}`,
-              name as string,
-            ]}
+            formatter={(value, name) => {
+              const v = Number(value);
+              const formatted = locale === "en" ? `$${v.toLocaleString(undefined, { maximumFractionDigits: 0 })}` : `₩${v.toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
+              return [formatted, name as string];
+            }}
             labelFormatter={(label) => `${Number(label).toLocaleString()} users`}
           />
           <Legend wrapperStyle={{ fontSize: 12 }} />
 
-          {/* Current user position indicator */}
           {currentUsers !== undefined && (
             <ReferenceLine
               x={currentUsers}

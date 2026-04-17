@@ -1,29 +1,17 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import { motion } from "framer-motion";
+import { fmtCost } from "@/lib/currency";
 import type { SimulationResult } from "@/lib/calculator";
 
 interface CostSummaryCardsProps {
   result: SimulationResult;
 }
 
-function AnimatedNumber({ value }: { value: number }) {
-  return (
-    <motion.span
-      key={value}
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3 }}
-      className="font-mono"
-    >
-      ${value.toLocaleString(undefined, { maximumFractionDigits: 0 })}
-    </motion.span>
-  );
-}
-
 export function CostSummaryCards({ result }: CostSummaryCardsProps) {
   const t = useTranslations();
+  const locale = useLocale();
   const providers = [
     { key: "agentcore" as const, color: "bg-emerald-50 border-emerald-200" },
     { key: "eks" as const, color: "bg-white border-stone-200" },
@@ -48,7 +36,15 @@ export function CostSummaryCards({ result }: CostSummaryCardsProps) {
               {t(`providers.${key}`)}
             </p>
             <p className="text-2xl font-bold mt-1">
-              <AnimatedNumber value={cost} />
+              <motion.span
+                key={cost}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.3 }}
+                className="font-mono"
+              >
+                {fmtCost(cost, locale)}
+              </motion.span>
               <span className="text-sm font-normal text-stone-400">
                 {t("common.perMonth")}
               </span>

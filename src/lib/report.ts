@@ -2,9 +2,11 @@ import jsPDF from "jspdf";
 import type { SimulationResult } from "./calculator";
 import type { SimulationParams } from "./calculator/types";
 import type { HiddenCostInsight } from "./calculator/hidden-costs";
+import { fmtCost } from "./currency";
 
+let _locale = "ko";
 function fmt(n: number): string {
-  return "$" + n.toLocaleString(undefined, { maximumFractionDigits: 0 });
+  return fmtCost(n, _locale);
 }
 
 export async function generatePdfReport(
@@ -14,6 +16,7 @@ export async function generatePdfReport(
   locale: string
 ): Promise<void> {
   const isKo = locale === "ko";
+  _locale = locale;
   const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
   const pageWidth = doc.internal.pageSize.getWidth();
   let y = 20;
