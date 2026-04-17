@@ -42,3 +42,16 @@ export function toDisplayCurrency(usd: number, locale: string = "ko"): number {
   if (locale === "en") return usd;
   return usd * KRW_PER_USD;
 }
+
+/** Format cost for PDF (ASCII-only, no unicode) */
+export function fmtCostPdf(usd: number, locale: string = "ko"): string {
+  if (locale === "en") {
+    return "$" + usd.toLocaleString(undefined, { maximumFractionDigits: 0 });
+  }
+  const krw = usd * KRW_PER_USD;
+  const man = krw / 10000;
+  if (man >= 1) {
+    return `KRW ${man.toLocaleString(undefined, { maximumFractionDigits: 0 })}man`;
+  }
+  return `KRW ${Math.round(krw).toLocaleString()}`;
+}

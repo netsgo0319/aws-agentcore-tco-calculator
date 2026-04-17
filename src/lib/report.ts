@@ -2,11 +2,11 @@ import jsPDF from "jspdf";
 import type { SimulationResult } from "./calculator";
 import type { SimulationParams } from "./calculator/types";
 import type { HiddenCostInsight } from "./calculator/hidden-costs";
-import { fmtCost } from "./currency";
+import { fmtCostPdf } from "./currency";
 
 let _locale = "ko";
 function fmt(n: number): string {
-  return fmtCost(n, _locale);
+  return fmtCostPdf(n, _locale);
 }
 
 export async function generatePdfReport(
