@@ -104,7 +104,14 @@ export function ParameterPanel() {
         {labor.includeLabor && (
           <>
             <MiniSlider label={t("params.engineerSalary")} value={labor.engineerMonthlySalary} min={300} max={1500} step={50} onChange={(v) => setLabor({ engineerMonthlySalary: v })} format={(v) => `${v.toLocaleString()}만원`} />
-            <MiniSlider label={t("params.amortizationMonths")} value={labor.amortizationMonths} min={6} max={36} step={1} onChange={(v) => setLabor({ amortizationMonths: v })} format={(v) => `${v}mo`} />
+            <div className="relative">
+              <MiniSlider label={t("params.amortizationMonths")} value={labor.amortizationMonths} min={6} max={36} step={1} onChange={(v) => setLabor({ amortizationMonths: v })} format={(v) => `${v}${locale === "ko" ? "개월" : "mo"}`} />
+              <div className="mt-1 text-[10px] text-stone-400 leading-tight">
+                {locale === "ko"
+                  ? "직접 구축 비용을 이 기간에 걸쳐 월별로 분산합니다. 짧으면 월 비용 높아지고, 길면 낮아집니다."
+                  : "Spreads the build cost over this period. Shorter = higher monthly cost."}
+              </div>
+            </div>
           </>
         )}
       </div>
