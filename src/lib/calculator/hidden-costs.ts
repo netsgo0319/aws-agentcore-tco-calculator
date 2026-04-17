@@ -1,5 +1,5 @@
 import type { FeatureFlags, LaborParams } from "./types";
-import { LABOR_ESTIMATES } from "./pricing";
+import { LABOR_ESTIMATES, KRW_PER_USD } from "./pricing";
 
 export interface HiddenCostInsight {
   feature: keyof FeatureFlags;
@@ -61,10 +61,11 @@ export function getHiddenCostInsights(
       opsHoursPerMonth: number;
     };
 
+    const salaryUsd = (labor.engineerMonthlySalary * 10000) / KRW_PER_USD;
     const devCost =
-      (est.devMonths * labor.engineerMonthlySalary) / labor.amortizationMonths;
+      (est.devMonths * salaryUsd) / labor.amortizationMonths;
     const opsCost =
-      (est.opsHoursPerMonth / 160) * labor.engineerMonthlySalary;
+      (est.opsHoursPerMonth / 160) * salaryUsd;
     const monthlyCost = devCost + opsCost;
 
     const desc = INSIGHT_DESCRIPTIONS[key];

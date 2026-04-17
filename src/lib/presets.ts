@@ -96,7 +96,7 @@ export const SCENARIO_PRESETS: ScenarioPreset[] = [
 
 export const DEFAULT_LABOR: SimulationParams["labor"] = {
   includeLabor: true,
-  engineerMonthlySalary: 10000,
+  engineerMonthlySalary: 700, // 700만원/월 (한국 시니어 DevOps 기준)
   amortizationMonths: 12,
 };
 

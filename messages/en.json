@@ -30,7 +30,7 @@
     "sessionDuration": "Avg Session Duration (min)",
     "toolCallRate": "Tool Call Rate per Turn",
     "includeLabor": "Include Labor Costs",
-    "engineerSalary": "Engineer Monthly Salary ($)",
+    "engineerSalary": "Engineer Monthly Salary (만원 KRW)",
     "amortizationMonths": "Amortization Period (months)"
   },
   "features": {

@@ -178,3 +178,6 @@ export const LABOR_ESTIMATES = {
 export const HOURS_PER_MONTH = 730;
 export const DAYS_PER_MONTH = 30;
 export const WORKING_HOURS_PER_MONTH = 160;
+
+// Labor cost is input in KRW (만원/월), converted to USD for calculation
+export const KRW_PER_USD = 1400;

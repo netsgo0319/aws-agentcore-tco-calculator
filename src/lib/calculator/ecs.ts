@@ -12,6 +12,7 @@ import {
   HOURS_PER_MONTH,
   DAYS_PER_MONTH,
   WORKING_HOURS_PER_MONTH,
+  KRW_PER_USD,
 } from "./pricing";
 
 /**
@@ -130,11 +131,11 @@ export function calculateEcsCost(
       }
     }
 
+    const salaryUsd = (labor.engineerMonthlySalary * 10000) / KRW_PER_USD;
     laborDevelopment =
-      (totalDevMonths * labor.engineerMonthlySalary) /
-      labor.amortizationMonths;
+      (totalDevMonths * salaryUsd) / labor.amortizationMonths;
     laborOperations =
-      (totalOpsHours / WORKING_HOURS_PER_MONTH) * labor.engineerMonthlySalary;
+      (totalOpsHours / WORKING_HOURS_PER_MONTH) * salaryUsd;
   }
 
   const breakdown: CostBreakdown = {

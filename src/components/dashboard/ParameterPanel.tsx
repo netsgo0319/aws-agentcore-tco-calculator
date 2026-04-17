@@ -103,7 +103,7 @@ export function ParameterPanel() {
         </div>
         {labor.includeLabor && (
           <>
-            <MiniSlider label={t("params.engineerSalary")} value={labor.engineerMonthlySalary} min={3000} max={30000} step={500} onChange={(v) => setLabor({ engineerMonthlySalary: v })} format={(v) => `$${v.toLocaleString()}`} />
+            <MiniSlider label={t("params.engineerSalary")} value={labor.engineerMonthlySalary} min={300} max={1500} step={50} onChange={(v) => setLabor({ engineerMonthlySalary: v })} format={(v) => `${v.toLocaleString()}만원`} />
             <MiniSlider label={t("params.amortizationMonths")} value={labor.amortizationMonths} min={6} max={36} step={1} onChange={(v) => setLabor({ amortizationMonths: v })} format={(v) => `${v}mo`} />
           </>
         )}
