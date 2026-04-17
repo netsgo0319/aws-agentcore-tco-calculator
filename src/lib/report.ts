@@ -9,19 +9,19 @@ import { KRW_PER_USD } from "./calculator/pricing";
  * All labels are in English. Amounts show both KRW and USD.
  */
 function fmtDual(usd: number): string {
-  const krw = usd * KRW_PER_USD;
-  const manWon = Math.round(krw / 10000);
-  if (manWon >= 1) {
-    return `KRW ${manWon.toLocaleString()}man ($${usd.toLocaleString(undefined, { maximumFractionDigits: 0 })})`;
-  }
-  return `$${usd.toLocaleString(undefined, { maximumFractionDigits: 0 })} (KRW ${Math.round(krw).toLocaleString()})`;
+  const krw = Math.round(usd * KRW_PER_USD);
+  return `${krw.toLocaleString()} Won ($${usd.toLocaleString(undefined, { maximumFractionDigits: 0 })})`;
 }
 
 function fmtShort(usd: number): string {
-  const krw = usd * KRW_PER_USD;
-  const manWon = Math.round(krw / 10000);
-  if (manWon >= 1) return `${manWon.toLocaleString()}man`;
-  return `$${Math.round(usd)}`;
+  const krw = Math.round(usd * KRW_PER_USD);
+  if (krw >= 1000000) {
+    return `${(krw / 1000000).toFixed(1)}M Won`;
+  }
+  if (krw >= 1000) {
+    return `${Math.round(krw / 1000)}K Won`;
+  }
+  return `${krw} Won`;
 }
 
 export async function generatePdfReport(
@@ -98,8 +98,9 @@ export async function generatePdfReport(
 
   // === Labor ===
   if (params.labor.includeLabor) {
+    const salaryKrw = params.labor.engineerMonthlySalary * 10000;
     doc.text(
-      `Labor: ${params.labor.engineerMonthlySalary.toLocaleString()}man KRW/mo (= $${Math.round(params.labor.engineerMonthlySalary * 10000 / KRW_PER_USD).toLocaleString()}/mo)  |  Operation Period: ${params.labor.amortizationMonths} months`,
+      `Labor: ${salaryKrw.toLocaleString()} Won/mo ($${Math.round(salaryKrw / KRW_PER_USD).toLocaleString()}/mo)  |  Operation Period: ${params.labor.amortizationMonths} months`,
       20, y, { maxWidth: pw - 40 }
     );
   } else {
@@ -110,7 +111,7 @@ export async function generatePdfReport(
   // === Cost Table ===
   doc.setFontSize(13);
   doc.setFont("helvetica", "bold");
-  doc.text("Monthly Cost Comparison (KRW man / USD)", 15, y);
+  doc.text("Monthly Cost Comparison (KRW Won)", 15, y);
   y += 8;
 
   const provs = [
@@ -209,7 +210,7 @@ export async function generatePdfReport(
   doc.setFontSize(7);
   doc.setTextColor(160);
   doc.text(
-    "Based on AWS Pricing API (ap-northeast-2, Seoul). KRW amounts shown in \"man\" (x10,000 KRW). Actual costs may vary.",
+    "Based on AWS Pricing API (ap-northeast-2, Seoul). 1 USD = 1,400 KRW. Actual costs may vary.",
     pw / 2, fy, { align: "center" }
   );
 
