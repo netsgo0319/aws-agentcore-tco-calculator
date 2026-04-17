@@ -31,7 +31,7 @@
     "toolCallRate": "Tool Call Rate per Turn",
     "includeLabor": "Include Labor Costs",
     "engineerSalary": "Engineer Monthly Salary (만원 KRW)",
-    "amortizationMonths": "Amortization Period (months)"
+    "amortizationMonths": "Expected Operation Period (months)"
   },
   "features": {
     "sessionManagement": "Session Management",

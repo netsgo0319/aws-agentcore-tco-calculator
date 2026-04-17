@@ -31,7 +31,7 @@
     "toolCallRate": "턴당 도구 호출 비율",
     "includeLabor": "인건비 포함",
     "engineerSalary": "엔지니어 월급 (만원)",
-    "amortizationMonths": "상각 기간 (개월)"
+    "amortizationMonths": "운영 예상 기간 (개월)"
   },
   "features": {
     "sessionManagement": "세션 관리",

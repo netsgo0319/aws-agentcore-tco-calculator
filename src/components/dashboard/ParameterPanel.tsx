@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { HelpCircle } from "lucide-react";
 import type { FeatureFlags } from "@/lib/calculator/types";
+import { LABOR_ESTIMATES } from "@/lib/calculator/pricing";
 
 const FEATURE_KEYS: (keyof FeatureFlags)[] = [
   "sessionManagement", "shortTermMemory", "longTermMemory", "gateway",
@@ -105,26 +106,46 @@ export function ParameterPanel() {
           <>
             <MiniSlider label={t("params.engineerSalary")} value={labor.engineerMonthlySalary} min={300} max={1500} step={50} onChange={(v) => setLabor({ engineerMonthlySalary: v })} format={(v) => `${v.toLocaleString()}만원`} />
             <MiniSlider label={t("params.amortizationMonths")} value={labor.amortizationMonths} min={6} max={36} step={1} onChange={(v) => setLabor({ amortizationMonths: v })} format={(v) => `${v}${locale === "ko" ? "개월" : "mo"}`} />
-            <div className="mt-2 p-2.5 bg-stone-50 rounded-lg text-[10px] text-stone-500 leading-relaxed">
-              <p className="font-semibold text-stone-600 mb-1">
-                {locale === "ko" ? "계산 예시" : "Example"}
-              </p>
-              <p>
-                {locale === "ko"
-                  ? `세션관리 직접 구축 = 개발자 2개월 투입`
-                  : `Session mgmt build = 2 months of engineer time`}
-              </p>
-              <p>
-                {locale === "ko"
-                  ? `2개월 × ${labor.engineerMonthlySalary.toLocaleString()}만원 = ${(2 * labor.engineerMonthlySalary).toLocaleString()}만원`
-                  : `2mo × ₩${labor.engineerMonthlySalary.toLocaleString()}0K = ₩${(2 * labor.engineerMonthlySalary).toLocaleString()}0K`}
-              </p>
-              <p className="font-semibold text-stone-700">
-                {locale === "ko"
-                  ? `→ ${labor.amortizationMonths}개월 분산 = 월 ${Math.round((2 * labor.engineerMonthlySalary) / labor.amortizationMonths).toLocaleString()}만원`
-                  : `→ over ${labor.amortizationMonths}mo = ₩${Math.round((2 * labor.engineerMonthlySalary) / labor.amortizationMonths).toLocaleString()}0K/mo`}
-              </p>
-            </div>
+            {/* Dev effort breakdown for enabled features */}
+            {(() => {
+              const le = LABOR_ESTIMATES;
+              const enabledDevMonths = FEATURE_KEYS
+                .filter((k) => features[k] && k in le)
+                .map((k) => ({
+                  name: locale === "ko" ? FEATURE_TIPS[k].ko.split("(")[0].trim() : k.replace(/([A-Z])/g, " $1").trim(),
+                  label: t(`features.${k}`),
+                  months: (le[k as keyof typeof le] as { devMonths: number }).devMonths,
+                }));
+              const totalDevMonths = enabledDevMonths.reduce((s, f) => s + f.months, 0);
+              const totalCost = totalDevMonths * labor.engineerMonthlySalary;
+              const monthlyCost = Math.round(totalCost / labor.amortizationMonths);
+
+              if (enabledDevMonths.length === 0) return null;
+
+              return (
+                <div className="mt-2 p-2.5 bg-stone-50 rounded-lg text-[10px] text-stone-500 leading-relaxed">
+                  <p className="font-semibold text-stone-600 mb-1.5">
+                    {locale === "ko" ? "기능별 예상 개발 기간 (업계 평균)" : "Est. Dev Effort per Feature (industry avg)"}
+                  </p>
+                  {enabledDevMonths.map((f) => (
+                    <div key={f.label} className="flex justify-between">
+                      <span>{f.label}</span>
+                      <span className="font-mono">{f.months}{locale === "ko" ? "개월" : "mo"}</span>
+                    </div>
+                  ))}
+                  <div className="border-t border-stone-200 mt-1.5 pt-1.5 flex justify-between font-semibold text-stone-600">
+                    <span>{locale === "ko" ? "합계" : "Total"}</span>
+                    <span className="font-mono">{totalDevMonths}{locale === "ko" ? "개월" : "mo"}</span>
+                  </div>
+                  <div className="mt-1.5 text-stone-600">
+                    <p>{totalDevMonths}{locale === "ko" ? "개월" : "mo"} × {labor.engineerMonthlySalary.toLocaleString()}{locale === "ko" ? "만원" : "만원"} = <span className="font-semibold">{totalCost.toLocaleString()}{locale === "ko" ? "만원" : "만원"}</span></p>
+                    <p className="font-semibold text-stone-700">
+                      → {labor.amortizationMonths}{locale === "ko" ? "개월 운영 시 월" : "mo operation = "} <span className="text-stone-900">{monthlyCost.toLocaleString()}{locale === "ko" ? "만원/월" : "만원/mo"}</span>
+                    </p>
+                  </div>
+                </div>
+              );
+            })()}
           </>
         )}
       </div>
