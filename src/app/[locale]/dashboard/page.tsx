@@ -13,7 +13,6 @@ import { CostSummaryCards } from "@/components/dashboard/CostSummaryCards";
 import { CostBreakdownChart } from "@/components/dashboard/CostBreakdownChart";
 import { ScalingCurve } from "@/components/dashboard/ScalingCurve";
 import { HiddenCostHighlight } from "@/components/dashboard/HiddenCostHighlight";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Share2, ArrowLeft, Rocket, FileDown } from "lucide-react";
 
 export default function DashboardPage() {
@@ -89,57 +88,54 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        <Tabs defaultValue="simulation" className="w-full">
-          <TabsList className="mb-6">
-            <TabsTrigger value="simulation">{t("deploy.tabSimulation")}</TabsTrigger>
-            <TabsTrigger value="deploy" className="opacity-50">{t("deploy.tabLiveTest")} (TBD)</TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="simulation">
-            <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-6">
-              <ParameterPanel />
-              <div className="space-y-6">
-                <CostSummaryCards result={result} />
-                <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-                  <CostBreakdownChart result={result} />
-                  <ScalingCurve data={scalingData} currentUsers={params.workload.monthlyActiveUsers} />
-                </div>
-                <HiddenCostHighlight insights={hiddenInsights} />
-
-                {/* Pricing basis info */}
-                <div className="bg-stone-100 rounded-xl p-4 text-xs text-stone-500 space-y-1">
-                  <p className="font-semibold text-stone-600">
-                    {locale === "ko" ? "가격 산정 기준" : "Pricing Basis"}
-                  </p>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-0.5">
-                    <p>{locale === "ko" ? "리전" : "Region"}: <span className="font-mono text-stone-700">ap-northeast-2 (Seoul)</span></p>
-                    <p>{locale === "ko" ? "가격 소스" : "Price Source"}: <span className="text-stone-700">AWS Pricing API (2026-04-16)</span></p>
-                    <p>EKS/EC2: <span className="font-mono text-stone-700">m5.xlarge</span> (4 vCPU, 16 GiB) @ <span className="font-mono text-stone-700">$0.236/hr</span></p>
-                    <p>ECS: <span className="font-mono text-stone-700">Fargate</span> @ <span className="font-mono text-stone-700">$0.04656/vCPU-hr + $0.00511/GB-hr</span></p>
-                    <p>{locale === "ko" ? "세션/메모리" : "Session/Memory"}: <span className="font-mono text-stone-700">ElastiCache Valkey Serverless</span></p>
-                    <p>{locale === "ko" ? "벡터 검색" : "Vector Search"}: <span className="font-mono text-stone-700">OpenSearch Serverless (4 OCU min)</span></p>
-                  </div>
-                </div>
-              </div>
+        {/* Main dashboard - no tabs */}
+        <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-6">
+          <ParameterPanel />
+          <div className="space-y-6">
+            <CostSummaryCards result={result} />
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+              <CostBreakdownChart result={result} />
+              <ScalingCurve data={scalingData} currentUsers={params.workload.monthlyActiveUsers} />
             </div>
-          </TabsContent>
+            <HiddenCostHighlight insights={hiddenInsights} />
 
-          <TabsContent value="deploy">
-            <div className="flex flex-col items-center justify-center py-20 text-center">
-              <div className="w-16 h-16 rounded-full bg-stone-100 flex items-center justify-center mb-4">
-                <Rocket className="w-7 h-7 text-stone-400" />
-              </div>
-              <h3 className="text-lg font-semibold text-stone-700">
-                {locale === "ko" ? "실제 배포 테스트 (준비 중)" : "Live Deploy Test (Coming Soon)"}
-              </h3>
-              <p className="text-sm text-stone-400 mt-2 max-w-md">
-                {locale === "ko"
-                  ? "AgentCore, EKS, ECS, EC2에 동일한 에이전트를 배포하고 실제 비용과 성능을 측정하는 기능입니다. 곧 제공됩니다."
-                  : "Deploy the same agent on AgentCore, EKS, ECS, and EC2 to measure real costs and performance. Coming soon."}
+            {/* Pricing basis */}
+            <div className="bg-stone-100 rounded-xl p-4 text-xs text-stone-500 space-y-1">
+              <p className="font-semibold text-stone-600">
+                {locale === "ko" ? "가격 산정 기준" : "Pricing Basis"}
               </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-0.5">
+                <p>{locale === "ko" ? "리전" : "Region"}: <span className="font-mono text-stone-700">ap-northeast-2 (Seoul)</span></p>
+                <p>{locale === "ko" ? "가격 소스" : "Price Source"}: <span className="text-stone-700">AWS Pricing API (2026-04-16)</span></p>
+                <p>EKS/EC2: <span className="font-mono text-stone-700">m5.xlarge</span> (4 vCPU, 16 GiB) @ <span className="font-mono text-stone-700">$0.236/hr</span></p>
+                <p>ECS: <span className="font-mono text-stone-700">Fargate</span> @ <span className="font-mono text-stone-700">$0.04656/vCPU-hr + $0.00511/GB-hr</span></p>
+                <p>{locale === "ko" ? "세션/메모리" : "Session/Memory"}: <span className="font-mono text-stone-700">ElastiCache Valkey Serverless</span></p>
+                <p>{locale === "ko" ? "벡터 검색" : "Vector Search"}: <span className="font-mono text-stone-700">OpenSearch Serverless (4 OCU min)</span></p>
+              </div>
             </div>
-          </TabsContent>
-        </Tabs>
+
+            {/* Deploy test CTA */}
+            <div className="bg-gradient-to-r from-stone-800 to-stone-900 rounded-xl p-5 flex items-center justify-between">
+              <div>
+                <h3 className="text-sm font-semibold text-white">
+                  {locale === "ko" ? "시뮬레이션 결과를 실제로 검증해보세요" : "Verify simulation results with real deployment"}
+                </h3>
+                <p className="text-xs text-stone-400 mt-1">
+                  {locale === "ko"
+                    ? "동일한 에이전트를 AgentCore, EKS, ECS, EC2에 배포하고 실제 비용과 성능을 측정합니다."
+                    : "Deploy the same agent on AgentCore, EKS, ECS, EC2 and measure real costs and performance."}
+                </p>
+              </div>
+              <button
+                disabled
+                className="flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-stone-400 bg-stone-700 rounded-lg cursor-not-allowed whitespace-nowrap"
+              >
+                <Rocket className="w-4 h-4" />
+                {locale === "ko" ? "준비 중" : "Coming Soon"}
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );
